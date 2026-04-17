@@ -1,0 +1,385 @@
+openapi: 3.1.0
+info:
+  title: VK Community Insights Dashboard API
+  description: Analyze VK communities by period and return metrics, top posts, exports,
+    and charts-ready data.
+  version: 1.0.0
+paths:
+  /analyze:
+    post:
+      tags:
+      - VK Dashboard
+      summary: Analyze
+      operationId: analyze_analyze_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyzeResponse'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /report/{group_id}:
+    get:
+      tags:
+      - VK Dashboard
+      summary: Report
+      operationId: report_report__group_id__get
+      parameters:
+      - name: group_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Group Id
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          title: From
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          title: To
+      - name: format
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^(json|csv)$
+          default: json
+          title: Format
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyzeResponse'
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Content
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+  /health:
+    get:
+      tags:
+      - VK Dashboard
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+components:
+  schemas:
+    AnalyzeRequest:
+      properties:
+        group:
+          type: string
+          title: Group
+          description: VK numeric id, screen name, or full URL.
+        date_from:
+          type: string
+          format: date
+          title: Date From
+        date_to:
+          type: string
+          format: date
+          title: Date To
+        force_refresh:
+          type: boolean
+          title: Force Refresh
+          default: false
+      type: object
+      required:
+      - group
+      - date_from
+      - date_to
+      title: AnalyzeRequest
+    AnalyzeResponse:
+      properties:
+        group:
+          $ref: '#/components/schemas/GroupInfo'
+        period:
+          additionalProperties:
+            type: string
+            format: date
+          type: object
+          title: Period
+        summary:
+          $ref: '#/components/schemas/SummaryMetrics'
+        top_posts:
+          items:
+            $ref: '#/components/schemas/PostMetrics'
+          type: array
+          title: Top Posts
+        content_distribution:
+          items:
+            $ref: '#/components/schemas/DistributionItem'
+          type: array
+          title: Content Distribution
+        daily_activity:
+          items:
+            $ref: '#/components/schemas/DailyActivityItem'
+          type: array
+          title: Daily Activity
+        posts:
+          items:
+            $ref: '#/components/schemas/PostMetrics'
+          type: array
+          title: Posts
+        meta:
+          $ref: '#/components/schemas/ReportMeta'
+      type: object
+      required:
+      - group
+      - period
+      - summary
+      - top_posts
+      - content_distribution
+      - daily_activity
+      - posts
+      - meta
+      title: AnalyzeResponse
+    DailyActivityItem:
+      properties:
+        date:
+          type: string
+          format: date
+          title: Date
+        posts:
+          type: integer
+          title: Posts
+        engagement:
+          type: integer
+          title: Engagement
+      type: object
+      required:
+      - date
+      - posts
+      - engagement
+      title: DailyActivityItem
+    DistributionItem:
+      properties:
+        type:
+          type: string
+          title: Type
+        count:
+          type: integer
+          title: Count
+        share:
+          type: number
+          title: Share
+      type: object
+      required:
+      - type
+      - count
+      - share
+      title: DistributionItem
+    ErrorResponse:
+      properties:
+        detail:
+          type: string
+          title: Detail
+      type: object
+      required:
+      - detail
+      title: ErrorResponse
+    GroupInfo:
+      properties:
+        id:
+          type: integer
+          title: Id
+        name:
+          type: string
+          title: Name
+        screen_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Screen Name
+        photo_100:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Photo 100
+      type: object
+      required:
+      - id
+      - name
+      title: GroupInfo
+    HealthResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+        timestamp:
+          type: string
+          format: date-time
+          title: Timestamp
+        cache_ttl_seconds:
+          type: integer
+          title: Cache Ttl Seconds
+        cors_origins:
+          items:
+            type: string
+          type: array
+          title: Cors Origins
+      type: object
+      required:
+      - status
+      - timestamp
+      - cache_ttl_seconds
+      - cors_origins
+      title: HealthResponse
+    PostMetrics:
+      properties:
+        post_id:
+          type: integer
+          title: Post Id
+        date:
+          type: string
+          format: date
+          title: Date
+        text_preview:
+          type: string
+          title: Text Preview
+        type:
+          type: string
+          enum:
+          - text
+          - photo
+          - video
+          - link
+          - mixed
+          title: Type
+        likes:
+          type: integer
+          title: Likes
+        comments:
+          type: integer
+          title: Comments
+        reposts:
+          type: integer
+          title: Reposts
+        engagement:
+          type: integer
+          title: Engagement
+        views:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Views
+        url:
+          type: string
+          title: Url
+      type: object
+      required:
+      - post_id
+      - date
+      - text_preview
+      - type
+      - likes
+      - comments
+      - reposts
+      - engagement
+      - url
+      title: PostMetrics
+    ReportMeta:
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+          title: Generated At
+        cache_hit:
+          type: boolean
+          title: Cache Hit
+        cache_ttl_seconds:
+          type: integer
+          title: Cache Ttl Seconds
+        vk_requests_used:
+          type: integer
+          title: Vk Requests Used
+        data_source:
+          type: string
+          enum:
+          - vk
+          - demo
+          title: Data Source
+        fallback_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Fallback Reason
+        token_status:
+          anyOf:
+          - type: string
+            enum:
+            - valid
+            - missing
+            - placeholder
+            - invalid
+          - type: 'null'
+          title: Token Status
+      type: object
+      required:
+      - generated_at
+      - cache_hit
+      - cache_ttl_seconds
+      - vk_requests_used
+      - data_source
+      title: ReportMeta
+    SummaryMetrics:
+      properties:
+        total_posts:
+          type: integer
+          title: Total Posts
+        average_engagement:
+          type: number
+          title: Average Engagement
+        max_engagement:
+          type: integer
+          title: Max Engagement
+        posts_per_day_avg:
+          type: number
+          title: Posts Per Day Avg
+      type: object
+      required:
+      - total_posts
+      - average_engagement
+      - max_engagement
+      - posts_per_day_avg
+      title: SummaryMetrics

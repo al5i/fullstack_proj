@@ -1,0 +1,53 @@
+{
+  "group": {
+    "id": 1001,
+    "name": "VK Demo Community",
+    "screen_name": "vk_demo",
+    "photo_100": "https://via.placeholder.com/100x100.png?text=VK"
+  },
+  "posts": [
+    {
+      "id": 501,
+      "date": 1775779200,
+      "text": "Запуск нового формата рубрики: команда делится короткими инсайтами и собирает обратную связь от аудитории.",
+      "owner_id": -1001,
+      "likes": { "count": 145 },
+      "comments": { "count": 18 },
+      "reposts": { "count": 9 },
+      "views": { "count": 2400 },
+      "attachments": [{ "type": "photo" }]
+    },
+    {
+      "id": 502,
+      "date": 1775865600,
+      "text": "Подборка ссылок на полезные материалы недели с короткими аннотациями и переходами на внешние ресурсы.",
+      "owner_id": -1001,
+      "likes": { "count": 97 },
+      "comments": { "count": 11 },
+      "reposts": { "count": 6 },
+      "views": { "count": 1800 },
+      "attachments": [{ "type": "link" }]
+    },
+    {
+      "id": 503,
+      "date": 1775952000,
+      "text": "Анонс короткого видеообзора с ответами на вопросы подписчиков и анонсом следующего эфира.",
+      "owner_id": -1001,
+      "likes": { "count": 201 },
+      "comments": { "count": 26 },
+      "reposts": { "count": 14 },
+      "views": { "count": 3250 },
+      "attachments": [{ "type": "video" }]
+    },
+    {
+      "id": 504,
+      "date": 1776038400,
+      "text": "Текстовый пост без вложений с итогами недели, метриками и просьбой проголосовать за следующую тему.",
+      "owner_id": -1001,
+      "likes": { "count": 83 },
+      "comments": { "count": 7 },
+      "reposts": { "count": 3 },
+      "views": { "count": 1210 }
+    }
+  ]
+}

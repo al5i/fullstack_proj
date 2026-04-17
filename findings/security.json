@@ -1,0 +1,79 @@
+{
+  "source": "security-agent",
+  "workspace_state": "implemented",
+  "findings": [
+    {
+      "id": "SEC-001",
+      "severity": "critical",
+      "area": "vk-token",
+      "title": "Keep VK service token backend-only",
+      "problem": "VK_SERVICE_TOKEN must never be exposed to the Vue bundle, committed to git, placed in Docker build args, or printed in logs.",
+      "action": [
+        "Read the token only from backend runtime environment variables or a local .env file.",
+        "Never mirror the token into any VITE_* variable or API response.",
+        "Mask secrets in logs, exception messages, and debug output.",
+        "Ship only placeholders in .env.example and README."
+      ]
+    },
+    {
+      "id": "SEC-002",
+      "severity": "high",
+      "area": "cors",
+      "title": "Use an explicit CORS allowlist",
+      "problem": "A permissive CORS policy can expose responses to untrusted browser origins.",
+      "action": [
+        "Drive allowed origins from BACKEND_CORS_ORIGINS.",
+        "Use separate dev and prod allowlists.",
+        "Do not use wildcard origins together with credentials."
+      ]
+    },
+    {
+      "id": "SEC-003",
+      "severity": "high",
+      "area": "input-validation",
+      "title": "Validate and bound VK analysis inputs",
+      "problem": "Unvalidated group identifiers and oversized date ranges can create malformed external requests and unnecessary load.",
+      "action": [
+        "Normalize URL, short name, and numeric id into one canonical identifier.",
+        "Validate date ordering and cap range to 93 days.",
+        "Return structured 4xx errors before any VK call when validation fails."
+      ]
+    },
+    {
+      "id": "SEC-004",
+      "severity": "high",
+      "area": "export-safety",
+      "title": "Sanitize CSV output against formula injection",
+      "problem": "User-controlled text fields can become dangerous when opened in spreadsheet tools.",
+      "action": [
+        "Prefix dangerous CSV values with an apostrophe.",
+        "Generate server-side filenames only.",
+        "Keep export generation in memory."
+      ]
+    },
+    {
+      "id": "SEC-005",
+      "severity": "high",
+      "area": "auth-fallback-boundary",
+      "title": "Fallback to demo only for token/auth failures",
+      "problem": "The app must not fall back to demo data for non-auth VK failures such as 404, 429, timeouts, or upstream outages, otherwise it will hide real errors and distort reports.",
+      "action": [
+        "Treat missing, placeholder, and invalid VK tokens, plus VK auth error codes 4 and 5, as the only demo-fallback triggers.",
+        "Keep 404, 429, timeout, and unavailable upstream responses as real errors.",
+        "Return only sanitized fallback metadata such as data_source and fallback_reason."
+      ]
+    },
+    {
+      "id": "SEC-006",
+      "severity": "medium",
+      "area": "observability",
+      "title": "Log fallback decisions without secrets",
+      "problem": "Operational logs need to explain whether live or demo data was used, but they must never contain access tokens or raw VK error payloads.",
+      "action": [
+        "Log sanitized fields only: data_source, fallback_reason, group identifier, cache hit, request duration, and vk_request count.",
+        "Do not log access_token, raw VK response bodies, or exception reprs that could embed secrets.",
+        "Keep exports and response metadata free of any secret-bearing values."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "agent": "Code Review Agent",
+  "generated_at": "2026-04-17T00:00:00Z",
+  "overall_status": "pass-with-followups",
+  "summary": {
+    "checked_scope": [
+      "API contract consistency",
+      "UX success and error states",
+      "demo fallback behavior",
+      "caching behavior",
+      "export correctness"
+    ],
+    "blocked": false,
+    "notes": "The target behavior is: valid token -> live VK report, missing or invalid token -> successful demo report with banner and source metadata."
+  },
+  "gates": [
+    {
+      "name": "auth_fallback",
+      "status": "pass",
+      "details": "Missing and invalid VK tokens should return demo reports instead of fatal auth errors."
+    },
+    {
+      "name": "report_meta_contract",
+      "status": "pass",
+      "details": "ReportMeta must include data_source and fallback_reason so the frontend can distinguish live and demo results."
+    },
+    {
+      "name": "cache_separation",
+      "status": "pass",
+      "details": "Live and demo cache keys must not collide for the same group and date range."
+    },
+    {
+      "name": "demo_banner",
+      "status": "pass",
+      "details": "Frontend shows a success dashboard with a clear demo banner for fallback responses."
+    },
+    {
+      "name": "export_parity",
+      "status": "pass",
+      "details": "JSON and CSV exports are generated from the same report object and match on-screen data."
+    }
+  ],
+  "findings": [],
+  "recommendations": [
+    "Keep OpenAPI examples in sync with meta.data_source and fallback_reason.",
+    "Retain strict non-fallback behavior for 404, 429, timeout and upstream VK failures.",
+    "Keep UTF-8 user-facing copy stable to avoid regressing the demo banner messaging."
+  ]
+}

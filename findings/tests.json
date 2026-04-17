@@ -1,0 +1,30 @@
+[
+  {
+    "source": "tests-agent",
+    "severity": "medium",
+    "area": "backend-unit",
+    "message": "Cover token modes valid, missing, placeholder and invalid so analyze returns live or demo data deterministically.",
+    "action": "Assert meta.data_source, meta.fallback_reason, cache_hit, vk_requests_used and report completeness for every token path."
+  },
+  {
+    "source": "tests-agent",
+    "severity": "high",
+    "area": "backend-cache",
+    "message": "Keep cache separation between demo and live reports for the same group/date range.",
+    "action": "Include data source in cache keys and verify demo cache does not leak into live mode."
+  },
+  {
+    "source": "tests-agent",
+    "severity": "high",
+    "area": "backend-integration",
+    "message": "POST /analyze and GET /report should return 200 with demo metadata for invalid token fallback.",
+    "action": "Check X-Cache, X-VK-Requests, CSV headers and absence of raw invalid access_token text."
+  },
+  {
+    "source": "tests-agent",
+    "severity": "medium",
+    "area": "frontend-component",
+    "message": "UI tests should distinguish live success from demo fallback success.",
+    "action": "Assert demo banner, source label, normal success dashboard and readable UTF-8 copy."
+  }
+]

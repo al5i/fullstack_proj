@@ -1,0 +1,20 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      VK_SERVICE_TOKEN: ${VK_SERVICE_TOKEN:-test_service_token_replace_me}
+      VK_API_VERSION: ${VK_API_VERSION:-5.199}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-1200}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "4173:80"
+    depends_on:
+      - backend
